@@ -1,0 +1,11 @@
+export default function manifest() {
+  return {
+    name: 'Split the G', short_name: 'Split the G', start_url: '/', display: 'standalone',
+    background_color: '#17110f', theme_color: '#17110f',
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    ]
+  };
+}

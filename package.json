@@ -1,0 +1,22 @@
+{
+  "name": "split-the-g",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "leaflet": "1.9.4",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  }
+}
