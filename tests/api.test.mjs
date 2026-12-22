@@ -71,8 +71,8 @@ describe('the api', { concurrency: true }, () => {
     assert.equal(places[0].lat, pub.lat);
 
     const photo = await ben(`pints/${made.data.id}/photo`);
-    assert.equal(photo.type, 'image/jpeg');
-    assert.equal(photo.data.toString('base64'), JPEG);
+    assert.equal(photo.type, 'image/webp');
+    assert.equal(photo.data.subarray(8, 12).toString(), 'WEBP');
   });
 
   test('a pint can be counted without a photo, and the same pub is stored once', async () => {
@@ -150,6 +150,7 @@ describe('the api', { concurrency: true }, () => {
     assert.equal(await bad({ place: pub, photo: JPEG }), 400);
     assert.equal(await bad({ place: pub, photo: JPEG, line: 500 }), 400);
     assert.equal(await bad({ place: pub, photo: '<svg onload=alert(1)>', line: 50 }), 400);
+    assert.equal(await bad({ place: pub, photo: '/9j/AAAA', line: 50 }), 400, 'looks like a JPEG but is not');
     assert.equal(await bad({ place: pub, photo: '/9j/' + 'A'.repeat(2_600_000), line: 50 }), 413);
     assert.equal((await ann('pints', { place: pub }, { headers: { origin: 'https://evil.example' } })).status, 403);
     assert.equal((await client('ip-11')('groups', { group: 'x', name: 'y', pin: '12' })).status, 400);

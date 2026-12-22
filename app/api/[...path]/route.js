@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { q } from '../../../lib/db.js';
 import { HttpError, text } from '../../../lib/http.js';
+import { isWebp, toWebp } from '../../../lib/photo.js';
 import { scoreFor } from '../../../lib/score.js';
 import {
   checkPin, clearThrottle, cookie, endSession, hashPin, ipKey, newCode, pinMatches,
@@ -127,6 +128,7 @@ async function addPint(req) {
     if (typeof line !== 'number' || !(line >= 0 && line <= 100)) {
       throw new HttpError(400, 'no-line', 'Mark where the black starts first.');
     }
+    photo = (await toWebp(Buffer.from(photo, 'base64'))).toString('base64');
   }
 
   const members = new Set((await q('select id from members where group_id = $1', [me.group_id])).map((m) => m.id));
@@ -158,8 +160,14 @@ async function photo(req, id) {
   await pintInGroup(id, me.group_id);
   const [row] = await q(`select encode(data, 'base64') as data from photos where pint_id = $1`, [id]);
   if (!row) throw new HttpError(404, 'no-photo', 'That pint has no photo.');
-  return new Response(Buffer.from(row.data, 'base64'), {
-    headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=31536000, immutable' }
+  let image = Buffer.from(row.data, 'base64');
+  if (!isWebp(image)) {
+    // Saved before photos were stored as WebP: shrink it the first time someone looks at it.
+    image = await toWebp(image);
+    await q(`update photos set data = decode($2, 'base64') where pint_id = $1`, [id, image.toString('base64')]);
+  }
+  return new Response(image, {
+    headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=31536000, immutable' }
   });
 }
 
