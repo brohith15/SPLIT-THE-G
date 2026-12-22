@@ -1,63 +1,67 @@
 'use client';
-import { useState } from 'react';
-import { ago, api, joinNames, sinceMonthStart, tally, thisMonth } from '../lib/client.js';
+import { useEffect, useRef, useState } from 'react';
+import { api, joinNames, nights, sinceMonthStart, tally, thisMonth } from '../lib/client.js';
 import { rankName } from '../lib/score.js';
-import { GTile, Icon } from './G.jsx';
+import { Glass } from './G.jsx';
 
-const PAGE = 12;
+const NIGHTS = 10;
+const PER_SHELF = 4;
+const rows = (pints) => Array.from({ length: Math.ceil(pints.length / PER_SHELF) }, (_, i) => pints.slice(i * PER_SHELF, (i + 1) * PER_SHELF));
 
-function Pint({ p, act }) {
+function Photo({ p, onClose }) {
+  const box = useRef(null);
+  useEffect(() => { box.current.showModal(); }, []);
+  return (
+    <dialog ref={box} className="photo" aria-label={`${p.who}, ${p.score}`} onClose={onClose} onClick={() => box.current.close()}>
+      <div><img src={`/api/pints/${p.id}/photo`} alt={`Split at ${p.place.name}`} /><i style={{ top: p.line + '%' }} /></div>
+      <button type="button" className="cta">Close photo</button>
+    </dialog>
+  );
+}
+
+function Picked({ p, act }) {
   const [open, setOpen] = useState(false);
   const scored = p.score !== null;
   const vote = (kind) => act(() => api(`pints/${p.id}/vote`, { body: { kind: p.myVote === kind ? null : kind } }));
   const remove = () => window.confirm('Remove this pint? Its photo goes too, and this cannot be undone.')
     && act(() => api('pints/' + p.id, { method: 'DELETE' }));
-  const label = p.mine ? 'More' : p.myVote === 'fair' ? 'Fair' : p.myVote === 'robbed' ? 'Robbed' : 'Vote';
 
   return (
-    <li className="card">
+    <section className="picked foam" aria-label="Picked pint">
       {p.photo && (
-        <div className="crop">
-          <div>
-            <img src={`/api/pints/${p.id}/photo`} alt={`${p.mine ? 'Your' : p.who + "'s"} split at ${p.place.name}`} loading="lazy" />
-            <i style={{ top: p.line + '%' }} />
-          </div>
-        </div>
+        <button type="button" className="thumb" aria-label="See the photo bigger" onClick={() => setOpen(true)}>
+          <img src={`/api/pints/${p.id}/photo`} alt="" />
+        </button>
       )}
-      <div className="caption">
-        {scored ? <div className="big">{p.score}</div> : <Icon name="pint" size={44} />}
-        <div className="words">
-          <strong>{p.who}{scored && `, ${rankName(p.score).replace(/^./, (c) => c.toLowerCase())}`}</strong>
-          <span>{p.place.name}{p.mates.length > 0 && ` with ${joinNames(p.mates)}`}</span>
-          <time dateTime={new Date(p.at).toISOString()}>{ago(p.at)}</time>
-        </div>
-        {(p.mine || scored) && (
-          <button type="button" className="pill" aria-expanded={open} aria-label={p.mine ? 'More about this pint' : p.myVote ? `You voted ${p.myVote}. Change it` : 'Vote on this split'} onClick={() => setOpen(!open)}>{label}</button>
-        )}
-      </div>
-      {open && (
-        <div className="extra">
+      <div className="words">
+        <h2 aria-live="polite">{p.who}, {scored ? `${p.score}. ${rankName(p.score)}` : 'no split'}</h2>
+        <p>{p.place.name}{p.mates.length > 0 && ` with ${joinNames(p.mates)}`}</p>
+        <div className="does">
           {p.mine ? (
             <>
-              <span>{!scored ? 'Counted without a split' : p.fair + p.robbed ? `${p.fair} fair, ${p.robbed} robbed` : 'No votes yet'}</span>
+              <span>{!scored ? 'Just counted' : p.fair + p.robbed ? `${p.fair} fair, ${p.robbed} robbed` : 'No votes yet'}</span>
               <button type="button" className="pill" onClick={remove}>Remove</button>
             </>
-          ) : (
+          ) : scored && (
             <>
               <button type="button" className="pill" aria-pressed={p.myVote === 'fair'} onClick={() => vote('fair')}>Fair {p.fair}</button>
               <button type="button" className="pill" aria-pressed={p.myVote === 'robbed'} onClick={() => vote('robbed')}>Robbed {p.robbed}</button>
             </>
           )}
         </div>
-      )}
-    </li>
+      </div>
+      {open && <Photo p={p} onClose={() => setOpen(false)} />}
+    </section>
   );
 }
 
 export default function Home({ group, reload, go, problem }) {
   const mine = tally(sinceMonthStart(group.pints.filter((p) => p.mine)));
-  const [shown, setShown] = useState(PAGE);
+  const [shown, setShown] = useState(NIGHTS);
+  const [pickedId, setPickedId] = useState(null);
   const [error, setError] = useState('');
+  const all = nights(group.pints);
+  const picked = group.pints.find((p) => p.id === pickedId) ?? group.pints[0];
 
   async function act(run) {
     setError('');
@@ -66,24 +70,42 @@ export default function Home({ group, reload, go, problem }) {
   }
 
   return (
-    <div className="screen tabbed foam wall">
-      <header>
-        <div>
-          <h1>{mine.pints} {mine.pints === 1 ? 'pint' : 'pints'}</h1>
-          <p>{thisMonth()}{mine.split !== null && `, ${mine.split} average split`}</p>
-        </div>
-        <button type="button" className="pill" onClick={() => go('group')}>{group.group.name}</button>
-      </header>
-      {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
-      {group.pints.length === 0 && (
-        <div className="empty">
-          <GTile line={50} size={180} />
-          <h2>No pints yet</h2>
-          <p>Log yours, or <button type="button" className="link" onClick={() => go('group')}>invite your friends</button>.</p>
-        </div>
-      )}
-      <ul>{group.pints.slice(0, shown).map((p) => <Pint key={p.id} p={p} act={act} />)}</ul>
-      {group.pints.length > shown && <button type="button" className="cta line" onClick={() => setShown(shown + PAGE)}>Show older pints</button>}
+    <div className="screen tabbed bar-room">
+      <div className="shelves">
+        <header>
+          <div>
+            <h1>{mine.pints} {mine.pints === 1 ? 'pint' : 'pints'}</h1>
+            <p>{thisMonth()}{mine.split !== null && `, ${mine.split} average split`}</p>
+          </div>
+          <button type="button" className="pill" onClick={() => go('group')}>{group.group.name}</button>
+        </header>
+        {(error || problem) && <p className="error" role="alert">{error || problem}</p>}
+        {all.length === 0 && (
+          <div className="empty">
+            <div className="plank"><Glass line={50} /></div>
+            <h2>The shelf is empty</h2>
+            <p>Log your first pint, or <button type="button" className="link" onClick={() => go('group')}>invite your friends</button>.</p>
+          </div>
+        )}
+        {all.slice(0, shown).map((night) => (
+          <section key={night.key}>
+            <h2>{night.place}, {night.when}</h2>
+            {rows(night.pints).map((row) => (
+              <ul key={row[0].id} className="plank">
+                {row.map((p) => (
+                  <li key={p.id}>
+                    <button type="button" aria-pressed={p.id === picked.id} aria-label={`${p.who}, ${p.score ?? 'no split'}`} onClick={() => setPickedId(p.id)}>
+                      <b>{p.score}</b><Glass line={p.line} /><span>{p.who}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </section>
+        ))}
+        {all.length > shown && <button type="button" className="cta line" onClick={() => setShown(shown + NIGHTS)}>Show older nights</button>}
+      </div>
+      {picked && <Picked key={picked.id} p={picked} act={act} />}
     </div>
   );
 }

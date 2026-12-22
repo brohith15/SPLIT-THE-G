@@ -26,6 +26,21 @@ export function HeroG({ average }) {
   );
 }
 
+// A pint filled to where it was split, or full if nobody marked it.
+export function Glass({ line }) {
+  const y = line === null ? 14 : Math.max(14, Math.min(82, 45 + (line - 50) * 0.92));
+  const side = (at) => 3 + (at * 6) / 86;
+  const band = (from, to) => `M${side(from)} ${from}H${60 - side(from)}L${60 - side(to)} ${to}H${side(to)}Z`;
+  return (
+    <svg className="glass" viewBox="0 0 60 90" aria-hidden="true">
+      <path d="M1 0H59L52 90H8Z" fill="#d5e4e6" />
+      <path d={band(y - 9, y + 0.5)} fill="#f6efdf" />
+      <path d={band(y, 87)} fill="#17110f" />
+      <path d={PATH} transform="translate(30 45) scale(.15 .16)" fill="none" stroke="#c79a45" strokeWidth="52" />
+    </svg>
+  );
+}
+
 // `line` is the same 0 to 100 reading as the photo, where 41 is the height of the G.
 export function GTile({ line, size = 84 }) {
   return (

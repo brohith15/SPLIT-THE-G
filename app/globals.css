@@ -57,31 +57,40 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 18px; }
 .hero { position: relative; }
 .hero svg { display: block; width: 100%; height: auto; }
 
-/* Photo wall */
-.wall header { padding: 20px 20px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
-.wall h1 { font-size: 44px; font-weight: 700; white-space: nowrap; }
-.wall header p { font-size: 15px; font-weight: 600; }
-.wall header .pill { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wall > ul { list-style: none; margin: 0; padding: 0 12px 16px; display: grid; gap: 12px; }
-.wall > .error, .wall > .cta { width: calc(100% - 24px); margin: 0 12px 16px; }
-.card { border-radius: 20px; overflow: hidden; background: var(--stout); color: #fff; }
-/* Trims the top and bottom of the photo. The G always sits in the middle, so it stays in view. */
-.crop { position: relative; aspect-ratio: 390 / 400; overflow: hidden; background: var(--stout-2); }
-.crop > div { position: absolute; inset: -17.5% 0; }
-.crop img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.crop i { position: absolute; left: 0; right: 0; height: 3px; margin-top: -1.5px; background: #e0342a; box-shadow: 0 0 0 .5px #fff; }
-.caption { padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
-.caption .big { font-size: 52px; }
-.caption .words { flex: 1; display: grid; font-size: 15px; overflow-wrap: anywhere; }
-.caption strong { font-size: 17px; }
-.caption span, .caption time { color: var(--muted); }
-.caption > svg { flex: none; color: var(--muted); }
-.card .pill { flex: none; border: 0; background: var(--foam); color: var(--stout); font-weight: 700; }
-.extra { padding: 0 16px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.extra .pill { background: var(--stout-2); color: #fff; }
-.extra .pill:not(span + .pill) { flex: 1; }
-.card .extra .pill[aria-pressed=true] { background: var(--red); border: 0; color: #fff; }
+/* The shelf */
+.bar-room { display: flex; flex-direction: column; overflow: hidden; background: #2f6f80; color: #fff; }
+.shelves { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: none; padding-bottom: 16px; }
+.shelves header { padding: 18px 20px 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.shelves h1 { font-size: 42px; font-weight: 700; white-space: nowrap; }
+.shelves header p { font-size: 15px; font-weight: 600; }
+.shelves header .pill { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelves > .error, .shelves > .cta { width: calc(100% - 40px); margin: 12px 20px 0; }
+.shelves section { margin-top: 12px; }
+.shelves section h2 { padding: 0 20px 4px; font: 700 16px/1.3 var(--font-body), system-ui, sans-serif; }
+.plank { list-style: none; margin: 0; padding: 0 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: linear-gradient(#0000 calc(100% - 30px), #6b3f22 0); }
+.plank + .plank { padding-top: 10px; }
+.plank button { width: 100%; padding: 0; border: 0; background: transparent; display: block; text-align: center; }
+.plank button:focus-visible { outline-color: #fff; outline-offset: -3px; }
+.plank b { display: block; height: 26px; font: 700 24px/26px var(--display); }
+.plank span { display: block; height: 30px; padding: 0 6px; font-size: 15px; line-height: 30px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plank [aria-pressed=true] span { background: var(--red); }
+.glass { display: block; width: 58px; height: 87px; margin: 0 auto; }
+.picked { flex: none; min-height: 122px; padding: 14px 16px; border-radius: 22px 22px 0 0; display: flex; align-items: center; gap: 14px; }
+.picked .thumb { flex: none; width: 72px; height: 100px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--stout-2); }
+.picked .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.picked .words { flex: 1; }
+.picked h2 { font-size: 26px; }
+.picked p { margin-top: 2px; font-size: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.picked .does { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
+.picked .does .pill:first-child, .picked .does .pill + .pill { flex: 1; }
+.picked .pill[aria-pressed=true] { background: var(--red); border-color: var(--red); color: #fff; }
+.photo { width: min(100vw - 32px, 420px); max-width: none; max-height: none; padding: 0; border: 0; background: none; }
+.photo::backdrop { background: #17110fe6; }
+.photo > div { position: relative; width: min(100%, (100dvh - 130px) * .7222); margin: 0 auto 12px; aspect-ratio: 780 / 1080; border-radius: 20px; overflow: hidden; background: var(--stout-2); }
+.photo img { width: 100%; height: 100%; display: block; }
+.photo i { position: absolute; left: 0; right: 0; height: 3px; margin-top: -1.5px; background: #e0342a; box-shadow: 0 0 0 .5px #fff; }
 .empty { padding: 40px 20px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.empty .plank { display: block; width: 160px; padding-bottom: 30px; }
 
 /* Board */
 .red { background: var(--red); color: #fff; }
