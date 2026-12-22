@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { api, findPubs, pubsNear } from '../lib/client.js';
+import { api } from '../lib/client.js';
+import { findPubs, pubsNear } from '../lib/pubs.js';
 import { G_HEIGHT, G_TOP, rankName, scoreFor, verdict } from '../lib/score.js';
 import { GTile, Icon } from './G.jsx';
 
@@ -117,7 +118,7 @@ function PlacePicker({ recent, place, setPlace }) {
       try {
         const pubs = await pubsNear(here);
         setNear(pubs);
-        setNote(pubs.length ? '' : 'No pubs found within a kilometre. Type the name instead.');
+        setNote(pubs.length ? '' : 'No pubs found within five miles. Type the name instead.');
       } catch { setNote("Couldn't reach the pub search. Type the name instead."); }
     }, () => setNote("Couldn't get your location. Allow it in your browser, or type the pub."), { timeout: 12000, maximumAge: 60000 });
   }
