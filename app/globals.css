@@ -118,6 +118,14 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 18px; }
 .pin span { transform: rotate(45deg); font-family: var(--display); font-size: 23px; line-height: 1; }
 .pin.on { background: var(--red); }
 .sheet { padding: 22px 20px; background: var(--stout); color: var(--foam); border-radius: 22px 22px 0 0; margin-top: -20px; z-index: 1; }
+.sheet { flex: none; max-height: 68%; overflow: hidden auto; scrollbar-width: none; }
+.unpinned { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; }
+.unpinned p { width: 100%; }
+.unpinned .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.finder { display: grid; gap: 10px; justify-items: start; }
+.finder > :not(.pill) { width: 100%; }
+.finder .results { color: var(--stout); }
+.finder [role=status]:empty { display: none; }
 .sheet .pair { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; font-size: 15px; }
 .sheet .pair b { display: block; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: .95; }
 

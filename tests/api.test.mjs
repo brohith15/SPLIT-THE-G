@@ -56,6 +56,37 @@ async function twoFriends(ip) {
 
 // Each test makes its own group, so they can all run at once.
 describe('the api', { concurrency: true }, () => {
+  test('a pub typed by hand can be put on the map, once', async () => {
+    const { ann, ben } = await twoFriends('ip-pin');
+    await ann('pints', { place: { name: 'long hall' } });
+    const [typed] = (await ann('state')).data.places;
+    assert.equal(typed.lat, null);
+    assert.equal((await ann(`places/${typed.id}/pin`, { name: 'No position' })).status, 400);
+    const { ann: outsider } = await twoFriends('ip-pin-2');
+    assert.equal((await outsider(`places/${typed.id}/pin`, pub)).status, 404);
+    assert.equal((await ben(`places/${typed.id}/pin`, pub)).status, 200);
+    const { places } = (await ann('state')).data;
+    assert.equal(places.length, 1);
+    assert.equal(places[0].name, pub.name);
+    assert.equal(places[0].lat, pub.lat);
+    assert.equal((await ann(`places/${typed.id}/pin`, pub)).status, 409);
+    await ben('pints', { place: { name: 'the LONG hall' } });
+    assert.equal((await ann('state')).data.places.length, 1, 'typing its name again finds it');
+  });
+
+  test('pinning a pub the group already has moves the pints there', async () => {
+    const { ann, ben } = await twoFriends('ip-merge');
+    await ann('pints', { place: { name: 'Longhall' } });
+    await ben('pints', { place: pub });
+    const before = (await ann('state')).data;
+    const typed = before.places.find((p) => p.lat === null);
+    const real = before.places.find((p) => p.lat !== null);
+    assert.equal((await ann(`places/${typed.id}/pin`, pub)).data.id, real.id);
+    const { places, pints } = (await ann('state')).data;
+    assert.deepEqual(places.map((p) => p.id), [real.id]);
+    assert.deepEqual(pints.map((p) => p.placeId), [real.id, real.id]);
+  });
+
   test('log a split with a photo, a pub and a friend', async () => {
     const { ann, ben } = await twoFriends('ip-1');
     const benId = (await ben('state')).data.me.id;

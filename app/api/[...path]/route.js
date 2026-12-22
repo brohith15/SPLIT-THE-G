@@ -104,9 +104,14 @@ async function placeFor(groupId, place) {
   const lat = coordinate(place.lat, 90);
   const lng = coordinate(place.lng, 180);
   const pinned = lat !== null && lng !== null;
+  if (!osm && !pinned) {
+    // Typed by hand: if the group has one pub of that name on the map already, it is that one.
+    const known = await q('select id from places where group_id = $1 and lower(name) = lower($2) and lat is not null limit 2', [groupId, name]);
+    if (known.length === 1) return known[0].id;
+  }
   const [row] = await q(
     `insert into places (id, group_id, key, name, area, lat, lng) values ($1, $2, $3, $4, $5, $6, $7)
-     on conflict (group_id, key) do update set name = places.name returning id`,
+     on conflict (group_id, key) do update set lat = coalesce(places.lat, excluded.lat), lng = coalesce(places.lng, excluded.lng) returning id`,
     [randomUUID(), groupId, osm || 'name:' + name.toLowerCase(), name, area, pinned ? lat : null, pinned ? lng : null]
   );
   return row.id;
@@ -147,6 +152,30 @@ async function addPint(req) {
     await q(insert, values);
   }
   return json({ id }, { status: 201 });
+}
+
+// Puts a pub that was typed by hand on the map. Anyone in the group can, but only while it has no pin.
+async function pinPlace(req, id) {
+  const me = await requireMember(req);
+  const data = await body(req);
+  const [place] = await q('select id, lat from places where id = $1 and group_id = $2', [id, me.group_id]);
+  if (!place) throw new HttpError(404, 'no-place', 'That pub is gone.');
+  if (place.lat !== null) throw new HttpError(409, 'pinned', 'That pub is on the map already.');
+  const osm = typeof data.osm === 'string' && /^[NWR]\d{1,15}$/.test(data.osm) ? data.osm : null;
+  const lat = coordinate(data.lat, 90);
+  const lng = coordinate(data.lng, 180);
+  if (!osm || lat === null || lng === null) throw new HttpError(400, 'bad-place', 'Pick the pub from the list.');
+  const name = text(data.name, 80, 'The place');
+  const area = typeof data.area === 'string' ? data.area.trim().slice(0, 120) : '';
+  const [same] = await q('select id from places where group_id = $1 and key = $2', [me.group_id, osm]);
+  if (same) {
+    // The group already has this pub, so its pints move there. One statement, so none can be lost.
+    await q(`with moved as (update pints set place_id = $1 where place_id = $2 returning id)
+      delete from places where id = $2 and (select count(*) from moved) >= 0`, [same.id, id]);
+  } else {
+    await q('update places set key = $1, name = $2, area = $3, lat = $4, lng = $5 where id = $6', [osm, name, area, lat, lng, id]);
+  }
+  return json({ id: same?.id ?? id });
 }
 
 async function pintInGroup(id, groupId) {
@@ -222,6 +251,7 @@ async function route(req, path) {
   if (is('DELETE', 2) && a === 'pints') return removePint(req, b);
   if (is('GET', 3) && a === 'pints' && c === 'photo') return photo(req, b);
   if (is('POST', 3) && a === 'pints' && c === 'vote') return vote(req, b);
+  if (is('POST', 3) && a === 'places' && c === 'pin') return pinPlace(req, b);
   if (is('POST', 3) && a === 'members' && c === 'reset-pin') return resetPin(req, b);
   throw new HttpError(404, 'not-found', 'Nothing here.');
 }

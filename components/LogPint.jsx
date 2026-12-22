@@ -150,7 +150,7 @@ function PlacePicker({ recent, place, setPlace }) {
       {query && (
         <ul className="results">
           {found.map((p) => <li key={p.osm}><button type="button" onClick={() => choose(p)}>{p.name}<small>{p.area}</small></button></li>)}
-          <li><button type="button" onClick={() => choose({ name: query, area: '' })}>Use "{query}"<small>Won't show on the map</small></button></li>
+          <li><button type="button" onClick={() => choose({ name: query, area: '', ...spot })}>Use "{query}"<small>{spot ? 'Pins it on the map where you are now' : "Won't show on the map yet"}</small></button></li>
         </ul>
       )}
     </fieldset>

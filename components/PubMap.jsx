@@ -1,8 +1,55 @@
 'use client';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '../lib/client.js';
+import { AREAS, findPubs } from '../lib/pubs.js';
 
-export default function PubMap({ group }) {
+// For pubs typed by hand, which have no place on the map until someone finds them.
+function PinPub({ pub, reload, onDone }) {
+  const [typed, setTyped] = useState(pub.name);
+  const [found, setFound] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const query = typed.trim();
+
+  useEffect(() => {
+    setFound(null);
+    if (query.length < 3) return;
+    let stale = false;
+    const timer = setTimeout(() => findPubs(query).then(
+      (r) => { if (!stale) { setFound(r); setError(''); } },
+      () => { if (!stale) { setFound([]); setError("Couldn't reach the pub search. Try again in a minute."); } }
+    ), 450);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [query]);
+
+  async function pin(choice) {
+    setBusy(true);
+    try {
+      const { id } = await api(`places/${pub.id}/pin`, { body: choice });
+      await reload();
+      onDone(id);
+    } catch (e) { setError(e.message); setBusy(false); }
+  }
+
+  return (
+    <div className="finder">
+      <label className="field">Which pub is "{pub.name}"?
+        <input id="find-pub" type="text" maxLength={80} autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+      </label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <p role="status" className="muted">{query.length < 3 ? 'Type at least three letters.' : !found ? 'Looking...' : !found.length && !error ? 'Nothing by that name. Try just part of it.' : ''}</p>
+      {found?.length > 0 && (
+        <ul className="results">
+          {found.map((p) => <li key={p.osm}><button type="button" disabled={busy} onClick={() => pin(p)}>{p.name}<small>{p.area}</small></button></li>)}
+        </ul>
+      )}
+      <button type="button" className="pill" onClick={() => onDone(null)}>Cancel</button>
+    </div>
+  );
+}
+
+export default function PubMap({ group, reload }) {
   const pubs = useMemo(() => {
     const byPlace = new Map();
     for (const p of group.pints) byPlace.set(p.placeId, [...(byPlace.get(p.placeId) || []), p]);
@@ -16,7 +63,9 @@ export default function PubMap({ group }) {
       .sort((a, b) => b.count - a.count);
   }, [group]);
   const pinned = useMemo(() => pubs.filter((p) => p.lat !== null), [pubs]);
-  const unpinned = pubs.filter((p) => p.lat === null).reduce((n, p) => n + p.count, 0);
+  const unpinned = pubs.filter((p) => p.lat === null);
+  const [finding, setFinding] = useState(null);
+  const lost = unpinned.find((p) => p.id === finding);
   const [picked, setPicked] = useState(null);
   const pub = pinned.find((p) => p.id === picked) ?? pinned[0];
 
@@ -28,7 +77,8 @@ export default function PubMap({ group }) {
     let gone = false;
     import('leaflet').then(({ default: L }) => {
       if (gone || !box.current) return;
-      map.current = L.map(box.current, { zoomControl: false, attributionControl: true }).setView([53.3438, -6.2636], 13);
+      map.current = L.map(box.current, { zoomControl: false, attributionControl: true });
+      map.current.fitBounds(AREAS.flatMap(([w, s, e, n]) => [[s, w], [n, e]]), { animate: false });
       map.current.attributionControl.setPrefix(false).setPosition('topright');
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -64,7 +114,9 @@ export default function PubMap({ group }) {
       <header><h1>Where we drank</h1></header>
       <div className="map" ref={box} role="region" aria-label="Map of pubs" />
       <div className="sheet" aria-live="polite">
-        {pub ? (
+        {lost ? (
+          <PinPub key={lost.id} pub={lost} reload={reload} onDone={(id) => { setFinding(null); if (id) setPicked(id); }} />
+        ) : pub ? (
           <>
             <h2 style={{ fontSize: 32 }}>{pub.name}</h2>
             <p className="muted">{pub.area}</p>
@@ -74,9 +126,14 @@ export default function PubMap({ group }) {
             </div>
           </>
         ) : (
-          <><h2>No pubs pinned yet</h2><p className="muted">Pick a pub when you log a pint and it shows up here.</p></>
+          <><h2>No pubs pinned yet</h2><p className="muted">{unpinned.length ? 'These were typed in by hand, so the map needs to know where they are.' : 'Pick a pub when you log a pint and it shows up here.'}</p></>
         )}
-        {unpinned > 0 && <p className="muted" style={{ marginTop: 14 }}>{unpinned} more at places that aren't on the map.</p>}
+        {!lost && unpinned.length > 0 && (
+          <div className="unpinned">
+            {pub && <p>Not on the map yet:</p>}
+            {unpinned.map((p) => <button key={p.id} type="button" className="pill" onClick={() => setFinding(p.id)}>Find {p.name}</button>)}
+          </div>
+        )}
       </div>
     </div>
   );
