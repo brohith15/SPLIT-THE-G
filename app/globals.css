@@ -56,32 +56,32 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 18px; }
 /* Home */
 .hero { position: relative; }
 .hero svg { display: block; width: 100%; height: auto; }
-.hero .name { position: absolute; left: 20px; top: 12px; right: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--stout); }
-.hero h1 { font-size: 32px; color: var(--red); white-space: nowrap; }
-.hero .name button { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--foam); }
-.stat { position: absolute; left: 20px; width: 28cqw; font-weight: 600; font-size: 15px; line-height: 1.2; }
-.stat .big { font-size: 23.6cqw; margin-bottom: 6px; }
-.stat.long .big { font-size: 17cqw; }
-.stat.top { top: 26.4%; color: var(--stout); }
-.stat.low { top: 65%; }
-.row { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
-.row .body { flex: 1; display: grid; gap: 2px; align-content: start; overflow-wrap: anywhere; }
-.row .who { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 700; font-size: 17px; }
-.row time { color: var(--muted); font-size: 14px; font-weight: 400; white-space: nowrap; }
-.row .result { font-weight: 600; margin-top: 2px; }
-.row .chips { margin-top: 8px; align-items: center; }
-.row .pill { border: 1.5px solid #7a6a5f; padding: 0 14px; font-size: 14px; }
-.row .pill[aria-pressed=true] { background: var(--foam); color: var(--stout); border-color: var(--foam); }
-.thumb { flex: none; width: 84px; height: 116px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--stout-2); position: relative; }
-.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.thumb i, .shot i { position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; background: #e0342a; box-shadow: 0 0 0 .5px #fff; }
-.tile { flex: none; border-radius: 10px; }
-.plain { flex: none; width: 84px; height: 84px; border-radius: 10px; background: var(--stout-2); display: grid; place-items: center; color: var(--muted); }
 
-dialog { width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 18px; background: var(--stout); color: var(--foam); }
-dialog::backdrop { background: rgb(0 0 0 / .8); }
-.shot { position: relative; }
-.shot img { display: block; width: 100%; max-height: 66dvh; object-fit: contain; background: #000; }
+/* Photo wall */
+.wall header { padding: 20px 20px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.wall h1 { font-size: 44px; font-weight: 700; white-space: nowrap; }
+.wall header p { font-size: 15px; font-weight: 600; }
+.wall header .pill { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wall > ul { list-style: none; margin: 0; padding: 0 12px 16px; display: grid; gap: 12px; }
+.wall > .error, .wall > .cta { width: calc(100% - 24px); margin: 0 12px 16px; }
+.card { border-radius: 20px; overflow: hidden; background: var(--stout); color: #fff; }
+/* Trims the top and bottom of the photo. The G always sits in the middle, so it stays in view. */
+.crop { position: relative; aspect-ratio: 390 / 400; overflow: hidden; background: var(--stout-2); }
+.crop > div { position: absolute; inset: -17.5% 0; }
+.crop img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.crop i { position: absolute; left: 0; right: 0; height: 3px; margin-top: -1.5px; background: #e0342a; box-shadow: 0 0 0 .5px #fff; }
+.caption { padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+.caption .big { font-size: 52px; }
+.caption .words { flex: 1; display: grid; font-size: 15px; overflow-wrap: anywhere; }
+.caption strong { font-size: 17px; }
+.caption span, .caption time { color: var(--muted); }
+.caption > svg { flex: none; color: var(--muted); }
+.card .pill { flex: none; border: 0; background: var(--foam); color: var(--stout); font-weight: 700; }
+.extra { padding: 0 16px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.extra .pill { background: var(--stout-2); color: #fff; }
+.extra .pill:not(span + .pill) { flex: 1; }
+.card .extra .pill[aria-pressed=true] { background: var(--red); border: 0; color: #fff; }
+.empty { padding: 40px 20px; display: grid; justify-items: center; gap: 12px; text-align: center; }
 
 /* Board */
 .red { background: var(--red); color: #fff; }
