@@ -156,3 +156,13 @@ nav svg { display: block; margin: 0 auto 3px; }
 .code { font-family: var(--display); font-size: 40px; line-height: 1; letter-spacing: .04em; }
 .stack { display: grid; gap: 18px; }
 .split { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* Landing game */
+.landing { display: flex; flex-direction: column; background: #2f6f80; color: #fff; text-align: center; }
+.landing header { padding: 22px 16px 12px; }
+.landing h1 { font-size: min(42px, 10.6cqw); }
+.landing header p { margin-top: 6px; }
+.landing .bar-top { flex: 1; min-height: 180px; position: relative; background: linear-gradient(#0000 88%, #1c4b58 88%); }
+.landing .bar-top svg[role=img] { position: absolute; inset: 0 0 4%; width: 100%; height: 96%; }
+.landing .choices { padding: 16px 20px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 10px; background: #1c4b58; }
+.landing .hold { min-height: 72px; border-radius: 36px; font-size: 20px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

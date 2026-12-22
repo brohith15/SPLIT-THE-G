@@ -2,9 +2,10 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/client.js';
 import { HeroG } from './G.jsx';
+import Landing from './Landing.jsx';
 
 export default function Welcome({ code: invited, current, onDone }) {
-  const [mode, setMode] = useState(invited ? 'join' : 'start');
+  const [mode, setMode] = useState(invited ? 'join' : null);
   const [form, setForm] = useState({ group: '', code: invited || '', name: '', pin: '' });
   const [groupName, setGroupName] = useState('');
   const [error, setError] = useState('');
@@ -33,6 +34,8 @@ export default function Welcome({ code: invited, current, onDone }) {
     }
   }
 
+  if (!mode) return <Landing onStart={() => setMode('start')} onJoin={() => setMode('join')} />;
+
   return (
     <main className="shell">
       <div className="screen foam" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -51,7 +54,7 @@ export default function Welcome({ code: invited, current, onDone }) {
           <button className="cta" disabled={busy}>{busy ? 'One moment...' : mode === 'start' ? 'Start the group' : 'Join'}</button>
           {current && <a href="/" className="link" style={{ display: 'grid', placeItems: 'center', color: 'inherit' }}>Stay in {current}</a>}
           <button type="button" className="link" onClick={() => { setMode(mode === 'start' ? 'join' : 'start'); setError(''); }}>
-            {mode === 'start' ? 'I have an invite code, or want to sign back in' : 'Start a new group instead'}
+            {mode === 'start' ? 'Join or sign in instead' : 'Start a new group instead'}
           </button>
         </form>
       </div>
